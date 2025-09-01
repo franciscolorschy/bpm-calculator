@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de BPM</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .bpm-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            min-height: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .click-button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            color: white;
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin: 1rem;
+        }
+
+        .click-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .click-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .settings-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .settings-label {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .clicks-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 0.8rem 1.5rem;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            width: 80px;
+            backdrop-filter: blur(10px);
+        }
+
+        .clicks-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .clicks-input::-webkit-inner-spin-button,
+        .clicks-input::-webkit-outer-spin-button {
+            opacity: 1;
+            height: 30px;
+        }
+
+        .metronome-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .bpm-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 0.8rem 1.5rem;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            width: 120px;
+            backdrop-filter: blur(10px);
+        }
+
+        .bpm-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .bpm-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .metronome-button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border: none;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            font-size: 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .metronome-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .metronome-button.active {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .metronome-info {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+
+        .history-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .history-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .history-container {
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .history-item {
+            padding: 0.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item.latest {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 0.2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de BPM</h1>
+        <div class="bpm-display" id="bpmDisplay">-- BPM</div>
+        <button class="click-button" id="clickButton">¡Haz Click!</button>
+        
+        <div class="settings-group">
+            <span class="settings-label">Clicks para promediar:</span>
+            <input type="number" class="clicks-input" id="clicksInput" min="2" max="10" value="4">
+        </div>
+        
+        <div class="metronome-section">
+            <h2>Metrónomo</h2>
+            <div class="input-group">
+                <input type="number" class="bpm-input" id="bpmInput" placeholder="BPM" min="30" max="300" value="120">
+                <button class="metronome-button" id="metronomeButton">▶ Iniciar</button>
+            </div>
+            <div class="metronome-info" id="metronomeInfo">Ingresa el BPM deseado y haz click para iniciar el metrónomo</div>
+        </div>
+        
+        <div class="history-section">
+            <h2 class="history-title">Historial de BPM</h2>
+            <div class="history-container" id="historyContainer">
+                <div class="history-item">Sin datos</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class BPMCalculator {
+            constructor() {
+                this.clicks = [];
+                this.maxClicks = 3;
+                this.bpmDisplay = document.getElementById('bpmDisplay');
+                this.clickButton = document.getElementById('clickButton');
+                this.clicksInfo = document.getElementById('clicksInfo');
+                
+                // Elementos del metrónomo
+                this.bpmInput = document.getElementById('bpmInput');
+                this.metronomeButton = document.getElementById('metronomeButton');
+                this.metronomeInfo = document.getElementById('metronomeInfo');
+                
+                // Elementos de configuración
+                this.clicksInput = document.getElementById('clicksInput');
+                
+                // Elementos del historial
+                this.historyContainer = document.getElementById('historyContainer');
+                this.bpmHistory = [];
+                this.maxHistoryItems = 10;
+                
+                this.metronomeInterval = null;
+                this.isMetronomeActive = false;
+                
+                this.clickButton.addEventListener('click', () => this.recordClick());
+                this.metronomeButton.addEventListener('click', () => this.toggleMetronome());
+                this.clicksInput.addEventListener('change', () => this.updateMaxClicks());
+                
+                // Crear el contexto de audio
+                this.audioContext = null;
+                this.initAudioContext();
+                
+                // Inicializar configuración
+                this.updateMaxClicks();
+            }
+
+            initAudioContext() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.log('AudioContext no soportado');
+                }
+            }
+
+            playMetronomeSound() {
+                if (!this.audioContext) return;
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+                
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.1);
+            }
+
+            toggleMetronome() {
+                if (this.isMetronomeActive) {
+                    this.stopMetronome();
+                } else {
+                    this.startMetronome();
+                }
+            }
+
+            startMetronome() {
+                const bpm = parseInt(this.bpmInput.value);
+                if (bpm < 30 || bpm > 300) {
+                    alert('Por favor ingresa un BPM entre 30 y 300');
+                    return;
+                }
+                
+                const intervalMs = 60000 / bpm;
+                
+                this.metronomeInterval = setInterval(() => {
+                    this.playMetronomeSound();
+                }, intervalMs);
+                
+                this.isMetronomeActive = true;
+                this.metronomeButton.textContent = '⏹ Detener';
+                this.metronomeButton.classList.add('active');
+                this.metronomeInfo.textContent = `Metrónomo activo a ${bpm} BPM`;
+            }
+
+            stopMetronome() {
+                if (this.metronomeInterval) {
+                    clearInterval(this.metronomeInterval);
+                    this.metronomeInterval = null;
+                }
+                
+                this.isMetronomeActive = false;
+                this.metronomeButton.textContent = '▶ Iniciar';
+                this.metronomeButton.classList.remove('active');
+                this.metronomeInfo.textContent = 'Ingresa el BPM deseado y haz click para iniciar el metrónomo';
+            }
+
+            updateMaxClicks() {
+                const newMaxClicks = parseInt(this.clicksInput.value);
+                if (newMaxClicks >= 2 && newMaxClicks <= 10) {
+                    this.maxClicks = newMaxClicks;
+                    // Ajustar el array de clicks si es necesario
+                    while (this.clicks.length > this.maxClicks) {
+                        this.clicks.shift();
+                    }
+                    this.updateDisplay();
+                }
+            }
+
+            addToHistory(bpm, intervalSeconds) {
+                this.bpmHistory.push({ bpm, intervalSeconds });
+                if (this.bpmHistory.length > this.maxHistoryItems) {
+                    this.bpmHistory.shift();
+                }
+                this.updateHistoryDisplay();
+            }
+
+            updateHistoryDisplay() {
+                if (this.bpmHistory.length === 0) {
+                    this.historyContainer.innerHTML = '<div class="history-item">Sin datos</div>';
+                    return;
+                }
+
+                this.historyContainer.innerHTML = '';
+                this.bpmHistory.forEach((item, index) => {
+                    const isLatest = index === this.bpmHistory.length - 1;
+                    const historyItem = document.createElement('div');
+                    historyItem.className = `history-item ${isLatest ? 'latest' : ''}`;
+                    historyItem.textContent = `${item.bpm} BPM (${item.intervalSeconds}s)`;
+                    historyItem.style.color = this.getBPMColor(item.bpm);
+                    this.historyContainer.appendChild(historyItem);
+                });
+            }
+
+            recordClick() {
+                const now = Date.now();
+                this.clicks.push(now);
+                
+                // Mantener solo los últimos clicks configurados
+                if (this.clicks.length > this.maxClicks) {
+                    this.clicks.shift();
+                }
+                
+                // Calcular BPM del intervalo actual si hay al menos 2 clicks
+                if (this.clicks.length >= 2) {
+                    const currentInterval = this.clicks[this.clicks.length - 1] - this.clicks[this.clicks.length - 2];
+                    const intervalBPM = Math.round(60000 / currentInterval);
+                    const intervalSeconds = (currentInterval / 1000).toFixed(2);
+                    this.addToHistory(intervalBPM, intervalSeconds);
+                }
+                
+                this.updateDisplay();
+            }
+
+            calculateBPM() {
+                if (this.clicks.length < 2) {
+                    return null;
+                }
+
+                // Calcular intervalos entre clicks consecutivos
+                const intervals = [];
+                for (let i = 1; i < this.clicks.length; i++) {
+                    intervals.push(this.clicks[i] - this.clicks[i - 1]);
+                }
+
+                // Calcular el intervalo promedio en milisegundos
+                const averageInterval = intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
+                
+                // Convertir a BPM (60 segundos / intervalo en segundos)
+                const bpm = Math.round(60000 / averageInterval);
+                
+                return bpm;
+            }
+
+            updateDisplay() {
+                const bpm = this.calculateBPM();
+                
+                if (bpm !== null) {
+                    this.bpmDisplay.textContent = `${bpm} BPM`;
+                    this.bpmDisplay.style.color = this.getBPMColor(bpm);
+                } else {
+                    this.bpmDisplay.textContent = '-- BPM';
+                    this.bpmDisplay.style.color = 'white';
+                }
+                
+                this.clicksInfo.textContent = `Clicks registrados: ${this.clicks.length}/${this.maxClicks}`;
+            }
+
+            getBPMColor(bpm) {
+                if (bpm < 60) return '#4CAF50'; // Verde para BPM bajo
+                if (bpm < 120) return '#FF9800'; // Naranja para BPM medio
+                return '#F44336'; // Rojo para BPM alto
+            }
+        }
+
+        // Inicializar la aplicación cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            new BPMCalculator();
+        });
+    </script>
+</body>
+</html> 
